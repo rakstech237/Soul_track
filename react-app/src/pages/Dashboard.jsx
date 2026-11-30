@@ -1,5 +1,6 @@
 import { TrendingUp, TrendingDown, UserPlus, ClipboardList, ChevronRight } from 'lucide-react';
-
+import { useEffect, useState } from 'react';
+import { apiGet } from '../api';
 const MetricCard = ({ title, value, trend, trendUp, fullWidthMobile }) => (
     <div className={`
     bg-[#1E293B]/80 backdrop-blur-[12px] border border-[#334155] rounded-[24px] 
@@ -46,13 +47,50 @@ const AlertCard = ({ icon: Icon, title, desc, green, yellow }) => (
 );
 
 const Dashboard = () => {
+    const [stats, setStats] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [alerts, setAlerts] = useState([]);
+
+    useEffect(() => {
+        apiGet('/api/dashboard/stats')
+            .then(setStats)
+            .catch((err) => setError(err.message))
+            .finally(() => setLoading(false));
+    }, []);
+
+    useEffect(() => {
+        apiGet('/api/dashboard/alerts')
+            .then((data) => setAlerts(data.pendingFollowUps))
+            .catch((err) => setError(err.message));
+    }, []);
+
+    if (loading) return <p>Chargement...</p>;
+    if (error) return <p>Erreur : {error}</p>;
+
     return (
         <div className="flex flex-col gap-3 md:gap-8 flex-1 overflow-hidden h-full">
             {/* Metrics Section */}
             <section className="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-5 shrink-0">
-                <MetricCard title="VISITEURS (SEMAINE)" value="42" trend="5%" trendUp />
-                <MetricCard title="TAUX CONV." value="12%" trend="11%" trendUp />
-                <MetricCard title="VISITEURS (MOIS)" value="156" trend="2%" trendUp={false} fullWidthMobile />
+                <MetricCard
+                    title="VISITEURS (SEMAINE)"
+                    value={stats.visitorsThisWeek}
+                    trend="5%"
+                    trendUp
+                />
+                <MetricCard
+                    title="TAUX CONV."
+                    value={`${stats.conversionRate}%`}
+                    trend="11%"
+                    trendUp
+                />
+                <MetricCard
+                    title="VISITEURS (MOIS)"
+                    value={stats.visitorsThisMonth}
+                    trend="2%"
+                    trendUp={false}
+                    fullWidthMobile
+                />
             </section>
 
             {/* Chart and Alerts Grid */}
@@ -116,6 +154,15 @@ const Dashboard = () => {
                             desc="Marie L. attend une réponse"
                             yellow
                         />
+                        {alerts.map((visitor) => (
+                            <AlertCard
+                                key={visitor.id}
+                                icon={UserPlus}
+                                title={`${visitor.name} a visité votre profil`}
+                                desc="Cliquez pour voir le profil"
+                                green
+                            />
+                        ))}
                     </div>
                 </section>
 
