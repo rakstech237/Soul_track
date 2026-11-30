@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const { Church } = require("../models");
 
 async function register(req, res, next) {
@@ -39,4 +40,45 @@ async function register(req, res, next) {
   }
 }
 
-module.exports = { register };
+async function login(req, res, next) {
+  const { email, password } = req.body || {};
+
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    return res.status(400).json({ error: "Email and password are required" });
+  }
+
+  try {
+    const church = await Church.findOne({
+      where: { email: email.trim().toLowerCase() },
+    });
+
+    if (!church || !(await bcrypt.compare(password, church.passwordHash))) {
+      return res.status(401).json({ error: "Invalid email or password" });
+    }
+
+    const token = jwt.sign(
+      { churchId: church.id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    return res.json({
+      token,
+      church: {
+        id: church.id,
+        name: church.name,
+        pastorName: church.pastorName,
+        email: church.email,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { register, login };
