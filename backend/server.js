@@ -4,6 +4,7 @@ const cors = require("cors");
 const { sequelize } = require("./models");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const errorHandler = require("./middleware/errorHandler");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -13,7 +14,7 @@ app.use(cors());
 
 // Feature routes
 app.use("/api/dashboard", dashboardRoutes);
-
+app.use("/api/auth", authRoutes);
 // Simple health check route to confirm the server is alive
 app.get("/", (req, res) => {
   res.json({ message: "SoulTrack backend is running" });
