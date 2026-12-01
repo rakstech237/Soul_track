@@ -1,4 +1,4 @@
-import { Home, Users, Settings, User } from 'lucide-react';
+import { Home, Users, Settings, User, ClipboardList } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 const BottomNav = () => {
@@ -25,6 +25,14 @@ const BottomNav = () => {
                     <>
                         <IconWrapper Icon={Home} isActive={isActive} />
                         {!isActive && <span className="text-[0.65rem] font-semibold text-white">Accueil</span>}
+                    </>
+                )}
+            </NavLink>
+            <NavLink to="/visiteurs" className={getNavClass}>
+                {({ isActive }) => (
+                    <>
+                        <IconWrapper Icon={ClipboardList} isActive={isActive} />
+                        {!isActive && <span className="text-[0.65rem] font-semibold text-white">Visiteurs</span>}
                     </>
                 )}
             </NavLink>

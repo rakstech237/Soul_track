@@ -31,6 +31,11 @@ const Visitor = sequelize.define("Visitor", {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   },
+  whatsappOptIn: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
   converted: {
     type: DataTypes.BOOLEAN,
     defaultValue: false, // set to true once this visitor becomes a Member

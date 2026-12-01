@@ -10,14 +10,23 @@ function daysAgo(n) {
   return date;
 }
 
+function dateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 // GET /dashboard/stats
 // Returns overview numbers for the pastor's dashboard.
 async function getStats(req, res, next) {
   try {
     const churchId = req.churchId;
 
-    const startOfWeek = daysAgo(7);
-    const startOfMonth = daysAgo(30);
+    const startOfWeek = daysAgo(0);
+    startOfWeek.setDate(startOfWeek.getDate() - ((startOfWeek.getDay() + 6) % 7));
+    const startOfMonth = daysAgo(0);
+    startOfMonth.setDate(1);
 
     const [visitorsThisWeek, visitorsThisMonth, totalVisitors, convertedVisitors, totalMembers] =
       await Promise.all([
@@ -42,7 +51,7 @@ async function getStats(req, res, next) {
       growthPromises.push(
         Visitor.count({
           where: { churchId, createdAt: { [Op.gte]: dayStart, [Op.lt]: dayEnd } },
-        }).then((count) => ({ date: dayStart.toISOString().slice(0, 10), count }))
+        }).then((count) => ({ date: dateKey(dayStart), count }))
       );
     }
     const last7DaysGrowth = await Promise.all(growthPromises);
@@ -71,7 +80,12 @@ async function getAlerts(req, res, next) {
       limit: 10,
     });
 
-    res.json({ pendingFollowUps: pendingVisitors });
+    res.json({
+      pendingFollowUps: pendingVisitors.map((visitor) => ({
+        ...visitor.toJSON(),
+        name: [visitor.prenom, visitor.nom].filter(Boolean).join(" "),
+      })),
+    });
   } catch (err) {
     next(err);
   }

@@ -11,6 +11,8 @@ const Layout = () => {
     let greeting = "Bonjour";
     if (location.pathname.includes("membres")) {
         greeting = "Membres";
+    } else if (location.pathname.includes("visiteurs") || location.pathname.includes("nouveau-visiteur")) {
+        greeting = "Visiteurs";
     } else if (location.pathname.includes("parametres")) {
         greeting = "Paramètres";
     } else if (location.pathname.includes("profil")) {

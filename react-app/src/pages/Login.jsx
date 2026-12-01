@@ -86,9 +86,9 @@ const Login = () => {
                     </div>
 
                     <div className="flex justify-end mt-[-8px] mb-6">
-                        <a href="#" className="text-[12px] text-[#2ECC8A] font-medium hover:underline">
-                            Mot de passe oublié ?
-                        </a>
+                        <span className="text-[12px] text-[#7A9088]">
+                            Récupération par e-mail non configurée
+                        </span>
                     </div>
 
                     {error && (

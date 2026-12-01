@@ -1,7 +1,9 @@
-import { Home, Users, Settings, LogOut } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { Home, Users, Settings, LogOut, ClipboardList } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { logout } from '../auth';
 
 const Sidebar = () => {
+    const navigate = useNavigate();
     const getNavClass = ({ isActive }) =>
         `flex items-center gap-4 px-5 py-3.5 mx-4 my-1 rounded-xl font-medium text-[0.95rem] transition-all hover:bg-white/5 hover:translate-x-1 ${isActive
             ? 'text-accent-green bg-accent-green-dim shadow-[inset_4px_0_0_#10B981]'
@@ -24,6 +26,10 @@ const Sidebar = () => {
                     <Home className="w-5 h-5" />
                     <span>Accueil</span>
                 </NavLink>
+                <NavLink to="/visiteurs" className={getNavClass}>
+                    <ClipboardList className="w-5 h-5" />
+                    <span>Visiteurs</span>
+                </NavLink>
                 <NavLink to="/membres" className={getNavClass}>
                     <Users className="w-5 h-5" />
                     <span>Membres</span>
@@ -35,10 +41,17 @@ const Sidebar = () => {
             </nav>
 
             <div className="pt-6 border-t border-white/5 mx-4">
-                <NavLink to="/login" className="flex items-center gap-4 px-5 py-3.5 my-1 rounded-xl font-medium text-[0.95rem] transition-all text-text-danger hover:bg-white/5 hover:translate-x-1">
+                <button
+                    type="button"
+                    onClick={() => {
+                        logout();
+                        navigate('/login', { replace: true });
+                    }}
+                    className="w-full flex items-center gap-4 px-5 py-3.5 my-1 rounded-xl font-medium text-[0.95rem] transition-all text-text-danger hover:bg-white/5 hover:translate-x-1"
+                >
                     <LogOut className="w-5 h-5" />
                     <span>Déconnexion</span>
-                </NavLink>
+                </button>
             </div>
         </aside>
     );
